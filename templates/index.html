@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Bot Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header h1 .icon {
+            font-size: 32px;
+        }
+        
+        .header p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card .number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-card .label {
+            color: #666;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .tab-btn:hover:not(.active) {
+            background: #f0f0f0;
+        }
+        
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+            color: #555;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        /* Status badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        /* Refresh button */
+        .refresh-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 15px;
+            transition: background 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            background: #218838;
+        }
+        
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        /* Search */
+        .search-box {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        /* Revoke button */
+        .revoke-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s;
+        }
+        
+        .revoke-btn:hover {
+            background: #c82333;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: white;
+            font-size: 12px;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .close-modal {
+            cursor: pointer;
+            font-size: 24px;
+            color: #999;
+        }
+        
+        .close-modal:hover {
+            color: #333;
+        }
+        
+        @media (max-width: 768px) {
+            th, td {
+                font-size: 12px;
+                padding: 8px;
+            }
+            .stat-card .number {
+                font-size: 24px;
+            }
+            .tab-btn {
+                padding: 8px 15px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span class="icon">🤖</span>
+                Telegram Bot Dashboard
+                <button class="refresh-btn" onclick="refreshAll()">🔄 Refresh</button>
+            </h1>
+            <p>Monitor users, sessions, messages, and system statistics in real-time</p>
+        </div>
+        
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="number" id="totalUsers">-</div>
+                <div class="label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="activeSessions">-</div>
+                <div class="label">Active Sessions</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="totalMessages">-</div>
+                <div class="label">Total Messages</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="activeToday">-</div>
+                <div class="label">Active Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="totalBroadcasts">-</div>
+                <div class="label">Total Broadcasts</div>
+            </div>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('users')">👥 Users</button>
+            <button class="tab-btn" onclick="switchTab('sessions')">🔐 Sessions</button>
+            <button class="tab-btn" onclick="switchTab('messages')">💬 Messages</button>
+            <button class="tab-btn" onclick="switchTab('files')">📁 Session Files</button>
+        </div>
+        
+        <!-- Users Table -->
+        <div id="usersTab" class="table-container">
+            <div class="search-box">
+                <input type="text" id="userSearch" placeholder="🔍 Search by name, username, or ID..." onkeyup="filterTable('usersTable', this.value)">
+            </div>
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Username</th>
+                        <th>Telegram ID</th>
+                        <th>Messages</th>
+                        <th>Joined Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="usersBody">
+                    <tr><td colspan="7" class="loading">Loading users...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Sessions Table -->
+        <div id="sessionsTab" class="table-container" style="display:none">
+            <div class="search-box">
+                <input type="text" id="sessionSearch" placeholder="🔍 Search by Telegram ID or phone..." onkeyup="filterTable('sessionsTable', this.value)">
+            </div>
+            <table id="sessionsTable">
+                <thead>
+                    <tr>
+                        <th>Telegram ID</th>
+                        <th>Phone Number</th>
+                        <th>Created At</th>
+                        <th>Last Used</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="sessionsBody">
+                    <tr><td colspan="6" class="loading">Loading sessions...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Messages Table -->
+        <div id="messagesTab" class="table-container" style="display:none">
+            <div class="search-box">
+                <input type="text" id="msgSearch" placeholder="🔍 Search by user or content..." onkeyup="filterTable('messagesTable', this.value)">
+            </div>
+            <table id="messagesTable">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>User</th>
+                        <th>Content</th>
+                        <th>Direction</th>
+                        <th>Platform</th>
+                    </tr>
+                </thead>
+                <tbody id="messagesBody">
+                    <tr><td colspan="5" class="loading">Loading messages...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Session Files Tab -->
+        <div id="filesTab" class="table-container" style="display:none">
+            <div style="padding: 20px;">
+                <h3>📁 Session Files Information</h3>
+                <div id="sessionFilesInfo" style="margin-top: 15px;">
+                    <p class="loading">Loading session files...</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>🤖 Telegram Bot Dashboard | Auto-refreshes every 30 seconds | Last updated: <span id="lastUpdate">-</span></p>
+        </div>
+    </div>
+    
+    <!-- Modal for confirmation -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Revoke</h3>
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+            </div>
+            <p id="modalMessage">Are you sure you want to revoke this session?</p>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button onclick="confirmRevoke()" style="background:#dc3545;color:white;border:none;padding:10px 20px;border-radius:5px;cursor:pointer;">Yes, Revoke</button>
+                <button onclick="closeModal()" style="background:#6c757d;color:white;border:none;padding:10px 20px;border-radius:5px;cursor:pointer;">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let pendingRevokeId = null;
+        
+        async function refreshAll() {
+            await Promise.all([
+                fetchUsers(),
+                fetchSessions(),
+                fetchMessages(),
+                fetchStats(),
+                fetchSessionFiles()
+            ]);
+            document.getElementById('lastUpdate').innerText = new Date().toLocaleTimeString();
+        }
+        
+        async function fetchUsers() {
+            try {
+                const response = await fetch('/api/users');
+                const data = await response.json();
+                const users = data.users || [];
+                document.getElementById('totalUsers').innerText = users.length;
+                
+                const tbody = document.getElementById('usersBody');
+                if (!users.length) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="loading">No users found</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = users.map(user => `
+                    <tr>
+                        <td><code>${(user.id || '').substring(0, 8)}...</code></td>
+                        <td><b>${escapeHtml(user.telegram_name || '-')}</b></td>
+                        <td>${user.telegram_username ? '@' + escapeHtml(user.telegram_username) : '-'}</td>
+                        <td><code>${user.telegram_id}</code></td>
+                        <td>${user.message_count || 0}</td>
+                        <td>${user.joined_at || '-'}</td>
+                        <td><span class="badge badge-${user.status === 'active' ? 'active' : 'inactive'}">${user.status || 'active'}</span></td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error fetching users:', error);
+                document.getElementById('usersBody').innerHTML = '<tr><td colspan="7" class="loading">Error loading users</td></tr>';
+            }
+        }
+        
+        async function fetchSessions() {
+            try {
+                const response = await fetch('/api/sessions');
+                const data = await response.json();
+                const sessions = data.sessions || [];
+                document.getElementById('activeSessions').innerText = sessions.length;
+                
+                const tbody = document.getElementById('sessionsBody');
+                if (!sessions.length) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="loading">No active sessions</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = sessions.map(session => `
+                    <tr>
+                        <td><code>${session.telegram_id}</code></td>
+                        <td><code>${session.phone_number || '-'}</code></td>
+                        <td>${session.created_at || '-'}</td>
+                        <td>${session.last_used || '-'}</td>
+                        <td><span class="badge badge-success">Active</span></td>
+                        <td><button class="revoke-btn" onclick="showRevokeModal('${session.telegram_id}')">Revoke</button></td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error fetching sessions:', error);
+                document.getElementById('sessionsBody').innerHTML = '<tr><td colspan="6" class="loading">Error loading sessions</td></tr>';
+            }
+        }
+        
+        async function fetchMessages() {
+            try {
+                const response = await fetch('/api/messages?limit=100');
+                const data = await response.json();
+                const messages = data.messages || [];
+                document.getElementById('totalMessages').innerText = messages.length;
+                
+                const tbody = document.getElementById('messagesBody');
+                if (!messages.length) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="loading">No messages found</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = messages.map(msg => `
+                    <tr>
+                        <td style="white-space: nowrap;">${msg.created_at || '-'}</td>
+                        <td><b>${escapeHtml(msg.telegram_name || msg.user_id?.substring(0,8) || '-')}</b></td>
+                        <td style="max-width: 400px; overflow-x: auto;">${escapeHtml((msg.content || '').substring(0, 150))}${(msg.content || '').length > 150 ? '...' : ''}</td>
+                        <td><span class="badge badge-${msg.direction === 'in' ? 'warning' : 'success'}">${msg.direction === 'in' ? '📥 In' : '📤 Out'}</span></td>
+                        <td>${msg.platform || 'telegram'}</td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error fetching messages:', error);
+                document.getElementById('messagesBody').innerHTML = '<tr><td colspan="5" class="loading">Error loading messages</td></tr>';
+            }
+        }
+        
+        async function fetchStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                document.getElementById('activeToday').innerText = data.active_today || 0;
+                document.getElementById('totalBroadcasts').innerText = data.total_broadcasts || 0;
+            } catch (error) {
+                console.error('Error fetching stats:', error);
+            }
+        }
+        
+        async function fetchSessionFiles() {
+            try {
+                const response = await fetch('/api/session-files');
+                const data = await response.json();
+                
+                const html = `
+                    <p><strong>📂 Location:</strong> <code>${data.location || 'data/sessions/'}</code></p>
+                    <p><strong>📄 Total Session Files:</strong> ${data.total_files || 0}</p>
+                    <hr>
+                    <h4>Session Files List:</h4>
+                    <ul style="margin-top: 10px;">
+                        ${data.files?.map(f => `<li><code>${f}</code></li>`).join('') || '<li>No session files found</li>'}
+                    </ul>
+                    <hr>
+                    <p><small>Each user has their own session file stored in <code>data/sessions/{user_id}/session.session</code></small></p>
+                    <p><small>Use <code>/revoke</code> command or the revoke button to delete session files</small></p>
+                `;
+                document.getElementById('sessionFilesInfo').innerHTML = html;
+            } catch (error) {
+                console.error('Error fetching session files:', error);
+                document.getElementById('sessionFilesInfo').innerHTML = '<p class="loading">Error loading session files</p>';
+            }
+        }
+        
+        function showRevokeModal(telegramId) {
+            pendingRevokeId = telegramId;
+            document.getElementById('modalMessage').innerHTML = `Are you sure you want to revoke the session for user <code>${telegramId}</code>?`;
+            document.getElementById('confirmModal').style.display = 'flex';
+        }
+        
+        async function confirmRevoke() {
+            if (!pendingRevokeId) return;
+            
+            try {
+                const response = await fetch(`/api/sessions/revoke/${pendingRevokeId}`, { method: 'POST' });
+                if (response.ok) {
+                    alert('✅ Session revoked successfully!');
+                    await fetchSessions();
+                    await fetchSessionFiles();
+                } else {
+                    alert('❌ Failed to revoke session');
+                }
+            } catch (error) {
+                alert('Error revoking session: ' + error);
+            } finally {
+                closeModal();
+                pendingRevokeId = null;
+            }
+        }
+        
+        function closeModal() {
+            document.getElementById('confirmModal').style.display = 'none';
+            pendingRevokeId = null;
+        }
+        
+        function switchTab(tabName) {
+            // Update active button
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Hide all tabs
+            document.getElementById('usersTab').style.display = 'none';
+            document.getElementById('sessionsTab').style.display = 'none';
+            document.getElementById('messagesTab').style.display = 'none';
+            document.getElementById('filesTab').style.display = 'none';
+            
+            // Show selected tab
+            document.getElementById(`${tabName}Tab`).style.display = 'block';
+            
+            // Refresh data for the tab
+            if (tabName === 'files') {
+                fetchSessionFiles();
+            }
+        }
+        
+        function filterTable(tableId, searchText) {
+            const table = document.getElementById(tableId);
+            const tbody = table.querySelector('tbody');
+            const rows = tbody.querySelectorAll('tr');
+            const searchLower = searchText.toLowerCase();
+            
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(searchLower) ? '' : 'none';
+            });
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('confirmModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+        
+        // Initial load
+        refreshAll();
+        
+        // Auto-refresh every 30 seconds
+        setInterval(refreshAll, 30000);
+    </script>
+</body>
+</html>

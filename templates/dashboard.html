@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - MyBot</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">🤖 MyBot</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/sessions">Sessions</a>
+            <a href="/users">Users</a>
+            <a href="/messages">Messages</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>📊 Dashboard</h1>
+        
+        <div class="stats-grid" id="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalUsers">-</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="activeToday">-</div>
+                <div class="stat-label">Active Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalMessages">-</div>
+                <div class="stat-label">Total Messages</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="activeSessions">-</div>
+                <div class="stat-label">Active Sessions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalBroadcasts">-</div>
+                <div class="stat-label">Broadcasts Sent</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="botStatus">🟢</div>
+                <div class="stat-label">Bot Status</div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>📈 System Info</h3>
+            <p>Last updated: <span id="lastUpdate">Just now</span></p>
+            <button onclick="refreshStats()" class="btn">Refresh Stats</button>
+        </div>
+    </div>
+
+    <script src="/static/js/script.js"></script>
+    <script>
+        async function refreshStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                document.getElementById('totalUsers').textContent = data.total_users || 0;
+                document.getElementById('activeToday').textContent = data.active_today || 0;
+                document.getElementById('totalMessages').textContent = data.total_messages || 0;
+                document.getElementById('activeSessions').textContent = data.active_sessions || 0;
+                document.getElementById('totalBroadcasts').textContent = data.total_broadcasts || 0;
+                document.getElementById('lastUpdate').textContent = new Date().toLocaleString();
+            } catch (error) {
+                console.error('Error fetching stats:', error);
+            }
+        }
+        
+        refreshStats();
+        setInterval(refreshStats, 30000);
+    </script>
+</body>
+</html>

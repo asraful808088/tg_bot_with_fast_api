@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users - MyBot</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">🤖 MyBot</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/sessions">Sessions</a>
+            <a href="/users">Users</a>
+            <a href="/messages">Messages</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>👥 Bot Users</h1>
+        
+        <div class="info-box">
+            <p><strong>Total Users:</strong> <span id="userCount">0</span></p>
+            <button onclick="refreshUsers()" class="btn">Refresh</button>
+        </div>
+
+        <div class="table-container">
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Username</th>
+                        <th>Telegram ID</th>
+                        <th>Messages</th>
+                        <th>Joined</th>
+                        <th>Last Active</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="usersList">
+                    <tr><td colspan="7">Loading users...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function refreshUsers() {
+            try {
+                const response = await fetch('/api/users');
+                const data = await response.json();
+                
+                document.getElementById('userCount').textContent = data.count || 0;
+                
+                const tbody = document.getElementById('usersList');
+                tbody.innerHTML = '';
+                
+                if (data.users && data.users.length > 0) {
+                    data.users.forEach(user => {
+                        const row = tbody.insertRow();
+                        row.innerHTML = `
+                            <td><strong>${user.telegram_name || 'N/A'}</strong></td>
+                            <td>${user.telegram_username || 'N/A'}</td>
+                            <td><code>${user.telegram_id}</code></td>
+                            <td>${user.message_count || 0}</td>
+                            <td>${user.joined_at || 'N/A'}</td>
+                            <td>${user.last_active || 'N/A'}</td>
+                            <td><span class="status-badge status-active">${user.status || 'active'}</span></td>
+                        `;
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="7">No users found</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error fetching users:', error);
+            }
+        }
+        
+        refreshUsers();
+        setInterval(refreshUsers, 30000);
+    </script>
+</body>
+</html>
